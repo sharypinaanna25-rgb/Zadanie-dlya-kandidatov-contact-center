@@ -172,15 +172,29 @@
 
   .typing-area { position: relative; }
   .sample-text {
-    font-size: 18px; line-height: 1.6;
+    font-size: 18px; line-height: 1.7;
     background: var(--soft); border: 1px solid #e3e8f2;
     border-radius: 20px; padding: 24px;
-    user-select: none; white-space: pre-wrap; word-break: break-word;
+    user-select: none;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
     margin-bottom: 16px;
   }
+  .sample-text .word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .sample-text .space {
+    white-space: pre-wrap;
+  }
   .sample-text .done { color: var(--gray); }
-  .sample-text .wrong { color: var(--bad); background: rgba(214,69,69,.1); border-radius: 3px; }
-  .sample-text .current { border-bottom: 3px solid var(--purple); margin-bottom: -3px; display: inline-block; }
+  .sample-text .wrong { color: var(--bad); background: rgba(214,69,69,.14); border-radius: 3px; }
+  .sample-text .current {
+    box-shadow: inset 0 -3px 0 var(--purple);
+    background: rgba(158,111,195,.12);
+    border-radius: 2px;
+  }
 
   textarea.typing { min-height: 160px; font-size: 18px; line-height: 1.6; }
 
@@ -316,12 +330,12 @@
     <section id="screen-start" class="card" aria-labelledby="h-start">
       <div class="accent-line"></div>
       <h1 id="h-start">Добро пожаловать!</h1>
-      <p class="muted">Перед началом задания укажите номер кандидата. Дата заполняется автоматически.</p>
+      <p class="muted">Перед началом задания укажите ФИО кандидата. Дата заполняется автоматически.</p>
 
       <div class="grid grid-2 mt-24">
         <div>
-          <label for="candidateNumber">Номер кандидата</label>
-          <input type="text" id="candidateNumber" placeholder="Например: 345" autocomplete="off">
+          <label for="candidateName">ФИО</label>
+          <input type="text" id="candidateName" placeholder="Например: Иванов Иван Иванович" autocomplete="off">
         </div>
         <div>
           <label for="candidateDate">Текущая дата</label>
@@ -340,7 +354,7 @@
         <div>
           <div class="accent-line"></div>
           <h2 id="h-level">Задание 1. Проверка скорости печати</h2>
-          <p class="muted">Выберите целевой уровень. У вас будет 2 попытки, результат засчитывается по второй.</p>
+          <p class="muted">Выберите целевой уровень. У вас будет до 2 попыток: если с первой попытки набрана нужная скорость, вы сразу перейдете ко второму заданию.</p>
         </div>
       </div>
 
@@ -350,14 +364,14 @@
             <h3>Базовый уровень</h3>
             <span class="chip lime">200 зн/мин · 95%</span>
           </div>
-          <p class="small muted mt-16">Текст про текущий счёт. Стандартная сложность.</p>
+          <p class="small muted mt-16">Текст про текущий счет. Стандартная сложность.</p>
         </div>
         <div class="level-card" data-level="experienced" role="radio" aria-checked="false" tabindex="0">
           <div class="row between">
             <h3>Продвинутый уровень</h3>
             <span class="chip lime">300 зн/мин · 97%</span>
           </div>
-          <p class="small muted mt-16">Текст про номинальный счёт. Повышенные требования.</p>
+          <p class="small muted mt-16">Текст про номинальный счет. Повышенные требования.</p>
         </div>
       </div>
 
@@ -372,7 +386,7 @@
         <div>
           <div class="accent-line"></div>
           <h2 id="h-typing">Задание 1. Печать текста</h2>
-          <p class="muted small">Перепечатайте текст полностью. Доступен 1 сброс текста.</p>
+          <p class="muted small">Перепечатайте текст полностью. Ошибку можно исправить, но это снижает скорость печати. Доступен 1 сброс текста.</p>
         </div>
         <div class="row">
           <span class="chip" id="attemptChip">Попытка 1 из 2</span>
@@ -416,7 +430,7 @@
     <section id="screen-typing-result" class="card hidden" aria-labelledby="h-typing-result">
       <div class="accent-line"></div>
       <h2 id="h-typing-result">Результат первой части</h2>
-      <p class="muted">Итог зафиксирован по вашей второй попытке.</p>
+      <p class="muted" id="typingResultSubtitle">Итог зафиксирован по вашей попытке.</p>
 
       <div class="stats mt-24">
         <div class="stat">
@@ -428,8 +442,8 @@
           <span>точность совпадения</span>
         </div>
         <div class="stat">
-          <b id="finalAttempts">2</b>
-          <span>попытки</span>
+          <b id="finalAttempts">1</b>
+          <span id="finalAttemptsLabel">попытка</span>
         </div>
       </div>
 
@@ -452,27 +466,12 @@
       <div class="grid-part2">
         <!-- Левая колонка: База знаний (текст не копируется) -->
         <div>
-          <div class="knowledge-panel" id="knowledgeText" oncopy="return false" oncut="return false" oncontextmenu="return false">
-            <h4>Правила переноса даты платежа</h4>
-            <p>Если в текущем календарном месяце дата платежа по действующему графику:</p>
-            <ul>
-              <li><b>наступила/прошла</b>, то дата платежа текущего календарного месяца остаётся неизменной независимо от факта оплаты/неоплаты данного ежемесячного платежа. Следующий ежемесячный платеж подлежит оплате в следующем календарном месяце в соответствии с изменённой датой согласно новому графику.</li>
-              <li><b>не наступила, и выбранная новая дата платежа также не наступила</b>, то ежемесячный платеж текущего календарного месяца переносится на новую, выбранную заёмщиком дату текущего календарного месяца согласно новому графику. Клиент может выбрать только дату больше даты оформления заявления.</li>
-              <li><b>не наступила, и выбранная заёмщиком новая дата платежа уже прошла</b>, то услуга не может быть предоставлена до момента наступления даты платежа по действующему графику. При этом ежемесячный платеж текущего календарного месяца должен быть оплачен согласно действующему графику.</li>
-            </ul>
-            <p>Если в текущем календарном месяце ежемесячный платеж:</p>
-            <ul>
-              <li><b>не предусмотрен действующим графиком</b>, то следующий ежемесячный платеж подлежит оплате в том же календарном месяце, что и в действующем графике, с учётом выбранной заёмщиком новой даты согласно новому графику.</li>
-            </ul>
-            <p>В качестве даты последнего ежемесячного платежа в новом графике банком может быть установлена либо плановая дата срока возврата кредита, указанная в индивидуальных условиях, либо дата последнего месяца кредита, указанная заёмщиком в заявлении на изменение даты (при условии, что дата последнего ежемесячного платежа не будет превышать плановой даты срока возврата кредита).</p>
-          </div>
+          <div class="knowledge-panel" id="knowledgeText" oncopy="return false" oncut="return false" oncontextmenu="return false"></div>
         </div>
 
         <!-- Правая колонка: Вопрос клиента и поле ответа -->
         <div>
-          <div class="chat-bubble">
-            Клиент: «Подскажите, как вообще работает перенос даты платежа?»
-          </div>
+          <div class="chat-bubble" id="clientQuestion"></div>
           
           <label for="clientAnswer">Ваш ответ клиенту</label>
           <!-- Анти-чит: запрет на вставку -->
@@ -494,13 +493,7 @@
 
       <div class="mt-24">
         <h3>Примерный эталонный вариант ответа</h3>
-        <div class="feedback" id="referenceAnswer">
-          Понимаю ваш вопрос. Давайте разберём, как работает перенос даты платежа.<br><br>
-          Если дата платежа в этом месяце уже наступила или прошла, она остаётся без изменений. Следующий платёж нужно будет внести в следующем месяце по новой дате из обновлённого графика.<br><br>
-          Если дата платежа ещё не наступила и новая выбранная вами дата тоже ещё не наступила, платёж переносится на новую дату. Важно: выбрать можно только дату позже даты оформления заявления.<br><br>
-          Если дата платежа ещё не наступила, а новая выбранная дата уже прошла, платёж за текущий месяц нужно внести по старому графику, а перенос заработает со следующего месяца.<br><br>
-          Последняя дата платежа устанавливается банком так, чтобы она не превышала плановую дату возврата кредита по вашему договору.
-        </div>
+        <div class="feedback" id="referenceAnswer"></div>
       </div>
 
       <div class="row mt-24">
@@ -512,7 +505,7 @@
     <section id="screen-final" class="hidden" aria-labelledby="h-final">
       <div class="final-hero">
         <h1 id="h-final">Оценка завершена</h1>
-        <p class="muted">Нажмите «Скопировать результат» внизу страницы и отправьте текст рекрутеру.</p>
+        <p class="muted">Нажмите "Скопировать результат" внизу страницы и отправьте текст рекрутеру.</p>
       </div>
 
       <!-- Задание 1 -->
@@ -565,10 +558,81 @@
 'use strict';
 
 /* ================= ДАННЫЕ ================= */
+// Везде в текстах Задания 1: прямые кавычки " " и единообразная буква "е" (без "ё")
 const TEXTS = {
-  beginner: `Текущий счет (ТС) в банке — это счет, открытый на имя клиента. Он дает возможность использовать деньги, внесенные владельцем счета. Финансовые операции можно производить только на ту сумму денег, которая была зачислена.\n\nОбычно эти счета не используют с целью получения пассивного дохода (процентов) или с целью сбережений. Основная цель использования расчётного счета — надёжный и быстрый доступ к средствам по первому требованию через разнообразные каналы передачи распоряжений. При этом клиент может вносить или забирать любое количество средств в любое время*.\n\nПоскольку деньги доступны по требованию, эти счета иногда называют счетами до востребования. Термин «текущий счет» обычно относится к счетам физических лиц для совершения расчётных операций, не связанных с предпринимательской деятельностью или частной практикой.\n\n*Согласно тарифам РКО максимальная сумма, которая может быть снята клиентом со своих счетов в течение операционного дня без предварительного уведомления АО «ОТП Банк» — 100 000 рублей (по операциям в рублях РФ).\n\nВ соответствии с порядком операций с наличной валютой, введенным Банком России, с 09.03.22 по 09.09.25 средства в валюте, которые поступили в этот период, можно снять только в рублях.`,
-  experienced: `Банк открывает номинальный счет в рублях РФ для совершения операций с денежными средствами, права на которые принадлежат недееспособному, ограниченно дееспособному лицу.\n\nНоминальный счет открывается Владельцу счета при предъявлении документов, подтверждающих права Владельца счета действовать в интересах Бенефициара.\n\nДанные документы могут подтверждать установление опекунства/попечительства органами опеки и попечительства либо материнства/отцовства.\n\nПри обращении Клиента в Банк с целью открытия Счета Сотрудник Банка руководствуется Порядком обслуживания физических лиц по договорам банковских вкладов и банковских счетов в АО «ОТП Банк».\n\nОбращает внимание Клиента, что при открытии счета Банк обязан провести процедуру идентификации FATCA.\n\nВыявление иностранных налогоплательщиков осуществляется в соответствии с «Инструкцией по выявлению физических лиц, на которых распространяется законодательство иностранного государства о налогообложении иностранных счетов» в порядке, аналогичном порядку открытия текущих счетов.`
+  beginner: `Текущий счет (ТС) в банке — это счет, открытый на имя клиента. Он дает возможность использовать деньги, внесенные владельцем счета. Финансовые операции можно производить только на ту сумму денег, которая была зачислена.\n\nОбычно эти счета не используют с целью получения пассивного дохода (процентов) или с целью сбережений. Основная цель использования расчетного счета — надежный и быстрый доступ к средствам по первому требованию через разнообразные каналы передачи распоряжений. При этом клиент может вносить или забирать любое количество средств в любое время*.\n\nПоскольку деньги доступны по требованию, эти счета иногда называют счетами до востребования. Термин "текущий счет" обычно относится к счетам физических лиц для совершения расчетных операций, не связанных с предпринимательской деятельностью или частной практикой.\n\n*Согласно тарифам РКО максимальная сумма, которая может быть снята клиентом со своих счетов в течение операционного дня без предварительного уведомления АО "ОТП Банк" — 100 000 рублей (по операциям в рублях РФ).\n\nВ соответствии с порядком операций с наличной валютой, введенным Банком России, с 09.03.22 по 09.09.25 средства в валюте, которые поступили в этот период, можно снять только в рублях.`,
+  experienced: `Банк открывает номинальный счет в рублях РФ для совершения операций с денежными средствами, права на которые принадлежат недееспособному, ограниченно дееспособному лицу.\n\nНоминальный счет открывается Владельцу счета при предъявлении документов, подтверждающих права Владельца счета действовать в интересах Бенефициара.\n\nДанные документы могут подтверждать установление опекунства/попечительства органами опеки и попечительства либо материнства/отцовства.\n\nПри обращении Клиента в Банк с целью открытия Счета Сотрудник Банка руководствуется Порядком обслуживания физических лиц по договорам банковских вкладов и банковских счетов в АО "ОТП Банк".\n\nОбращает внимание Клиента, что при открытии счета Банк обязан провести процедуру идентификации FATCA.\n\nВыявление иностранных налогоплательщиков осуществляется в соответствии с "Инструкцией по выявлению физических лиц, на которых распространяется законодательство иностранного государства о налогообложении иностранных счетов" в порядке, аналогичном порядку открытия текущих счетов.`
 };
+
+// 3 варианта текстов для Задания 2 из файла "Текст v2"
+const PART2_CASES = [
+  {
+    id: 'card_block',
+    title: 'Блокировка карты и перевыпуск',
+    topic: 'Порядок блокировки и перевыпуска дебетовой карты',
+    clientQuestion: 'Клиент: "Здравствуйте! Я потерял карту. Заблокировал ее в приложении. Скажите, мне теперь новую выдадут, это платно? И как я буду деньги снимать, пока ее делают?"',
+    knowledgeHtml: `
+      <h4>Порядок блокировки и перевыпуска дебетовой карты</h4>
+      <p>Если клиент сообщает об утере или краже карты:</p>
+      <ul>
+        <li><b>Срочная блокировка:</b> Карта блокируется немедленно по заявлению клиента в любой канал обслуживания (чат, горячая линия, мобильное приложение). Блокировка необратима: разблокировать карту после подтверждения утери/кражи нельзя, требуется перевыпуск.</li>
+        <li><b>Перевыпуск по утере/краже:</b> Осуществляется бесплатно. Срок изготовления — до 5 рабочих дней. Новая карта привязывается к тому же счету; реквизиты счета (БИК, расчетный счет) не меняются, меняются только реквизиты карты (номер, CVV, срок действия).</li>
+        <li><b>Перевыпуск по желанию клиента (не связан с утерей):</b> Платный, согласно тарифам. Доступен не чаще одного раза в год. Срок — до 7 рабочих дней.</li>
+        <li><b>Доставка:</b> Курьером по адресу клиента (бесплатно для карт, выпущенных по утере/краже) или в отделение банка.</li>
+        <li><b>Доступ к средствам:</b> До получения новой карты клиент может снимать наличные в кассе отделения по паспорту либо пользоваться переводами через мобильное приложение (СБП).</li>
+      </ul>
+      <p><b>Важно:</b> Автоматические списания по подпискам и регулярным платежам, привязанным к старому номеру карты, после перевыпуска не восстанавливаются автоматически — клиенту нужно обновить реквизиты у получателей платежей.</p>
+    `,
+    referenceHtml: `
+      Здравствуйте! Вы все сделали правильно, что сразу заблокировали карту. Разблокировать ее после утери нельзя, поэтому потребуется перевыпуск.<br><br>
+      Перевыпуск по утере бесплатный, карту изготовят в срок до 5 рабочих дней. Получить ее можно бесплатно курьером по вашему адресу или в отделении банка.<br><br>
+      Пока карта изготавливается, ваши деньги остаются на счете в полной сохранности. Вы можете снимать наличные в кассе любого отделения банка по паспорту или переводить деньги через мобильное приложение по СБП.<br><br>
+      Обратите внимание: у новой карты будут новые реквизиты (номер, срок действия и CVV), поэтому после получения нужно будет обновить данные карты в ваших подписках и регулярных платежах.
+    `,
+    keywords: ['бесплат', '5 рабочих', 'паспорт', 'перевыпуск', 'сбп']
+  },
+  {
+    id: 'early_repayment',
+    title: 'Досрочное погашение кредита',
+    topic: 'Условия частичного и полного досрочного погашения',
+    clientQuestion: 'Клиент: "Добрый день. Хочу закрыть кредит досрочно, целиком. Мне надо в отделение ехать или можно как-то онлайн? И сколько денег нужно внести, чтобы точно все закрылось?"',
+    knowledgeHtml: `
+      <h4>Условия частичного и полного досрочного погашения</h4>
+      <ul>
+        <li><b>Полное досрочное погашение (ПДП):</b> Клиент вправе погасить кредит полностью в любой день. Для этого необходимо подать заявление в мобильном приложении или отделении не позднее чем за 1 рабочий день до планируемой даты. Сумма для ПДП рассчитывается на дату платежа и включает остаток основного долга и проценты, начисленные на дату погашения. После ПДП кредитный договор закрывается, банк направляет клиенту справку о закрытии в течение 5 рабочих дней.</li>
+        <li><b>Частичное досрочное погашение (ЧДП):</b> Доступно с уменьшением срока кредита или с уменьшением ежемесячного платежа (по выбору клиента). Минимальная сумма ЧДП — 10 000 ₽. Заявление подается не позднее чем за 1 рабочий день до даты планового платежа.</li>
+        <li><b>Комиссия:</b> За досрочное погашение комиссия не взимается (по всем продуктам банка).</li>
+        <li><b>Ограничение:</b> Если кредит оформлен менее 30 дней назад, ПДП и ЧДП недоступны — необходимо дождаться первого планового платежа.</li>
+      </ul>
+      <p><b>Важно:</b> При ЧДП с уменьшением срока перерасчет графика происходит автоматически, новый график направляется клиенту в личный кабинет в течение 2 рабочих дней.</p>
+    `,
+    referenceHtml: `
+      Добрый день! Ехать в отделение не обязательно — подать заявление на полное досрочное погашение можно прямо в мобильном приложении (или в отделении, если так удобнее).<br><br>
+      Сделать это нужно не позднее чем за 1 рабочий день до планируемой даты закрытия. Комиссия за досрочное погашение не взимается. Обратите внимание: если с момента оформления кредита прошло менее 30 дней, досрочное погашение станет доступно после первого планового платежа.<br><br>
+      Точная сумма для закрытия рассчитывается на выбранную дату и включает остаток основного долга плюс проценты, начисленные на этот день. После полного погашения договор закроется, а справку о закрытии банк направит вам в течение 5 рабочих дней.
+    `,
+    keywords: ['приложен', 'заявлен', '1 рабочий', 'процент', 'комисси']
+  },
+  {
+    id: 'cash_limit',
+    title: 'Изменение лимита на снятие наличных',
+    topic: 'Лимиты на снятие наличных по дебетовой карте',
+    clientQuestion: 'Клиент: "Добрый день! Хочу снять крупную сумму наличными, но банкомат не выдает больше 150 тысяч. Мне нужно 300. Как это сделать и почему нельзя сразу?"',
+    knowledgeHtml: `
+      <h4>Лимиты на снятие наличных по дебетовой карте</h4>
+      <p>По дебетовым картам банка действует суточный лимит на снятие наличных — <b>150 000 ₽</b> в банкоматах и кассах банка. Лимит общий на все карты клиента, выпущенные к одному счету, и обновляется в 00:00 по московскому времени.</p>
+      <p>Клиент может увеличить лимит <b>до 500 000 ₽</b> через мобильное приложение или обратившись в отделение; повышение вступает в силу на следующий календарный день после подтверждения. Снизить лимит можно в любой момент, и новое значение применяется сразу.</p>
+      <p>Если клиент пытается снять сумму сверх лимита, операция отклоняется, остаток лимита можно проверить в приложении в разделе "Лимиты и безопасность".</p>
+      <p><b>Важно:</b> Для карт, оформленных менее 30 дней назад, действует повышенный контроль: суточный лимит составляет <b>50 000 ₽</b>, и увеличить его до истечения этого срока нельзя.</p>
+    `,
+    referenceHtml: `
+      Добрый день! Банкомат не выдал сумму сразу, потому что по дебетовым картам стандартно действует суточный лимит на снятие наличных — 150 000 ₽ (он общий для всех карт к одному счету и обновляется в 00:00 по МСК).<br><br>
+      Чтобы снять 300 000 ₽, вы можете увеличить лимит до 500 000 ₽ в мобильном приложении (раздел "Лимиты и безопасность") или в отделении банка. Повышенный лимит начнет действовать на следующий календарный день после подтверждения.<br><br>
+      Обратите внимание: если ваша карта оформлена менее 30 дней назад, суточный лимит ограничен 50 000 ₽, и увеличить его можно только после истечения 30 дней.
+    `,
+    keywords: ['лимит', '500', 'приложен', 'следующ', '30 дней']
+  }
+];
 
 const CRITERIA = {
   beginner: { speed: 200, accuracy: 95, label: 'Базовый уровень' },
@@ -577,16 +641,17 @@ const CRITERIA = {
 
 const PART2_TARGET_MIN_SCORE = 4; // Целевые значения в задании 2: 4 и 5
 const PART2_DURATION = 10 * 60; // 10 минут
-const STORAGE_RESULT = 'otp_result_v2';
+const STORAGE_RESULT = 'otp_result_v4';
 
 /* ================= СОСТОЯНИЕ И КЭШ ================= */
 const state = {
-  candidate: { number: '', date: '' },
+  candidate: { name: '', date: '' },
   level: null,
   attempt: 1,
   results: [],
   resetUsed: false,
   typingStart: null,
+  part2Case: null,
   part2Timer: null,
   part2TimeLeft: PART2_DURATION,
   part2Finished: false,
@@ -605,7 +670,7 @@ const DOM = {
     part2Result: document.getElementById('screen-part2-result'),
     final: document.getElementById('screen-final')
   },
-  candidateNumber: document.getElementById('candidateNumber'),
+  candidateName: document.getElementById('candidateName'),
   candidateDate: document.getElementById('candidateDate'),
   levelCards: document.querySelectorAll('.level-card'),
   btnToTyping: document.getElementById('btnToTyping'),
@@ -652,23 +717,139 @@ function normalizeInput(str) {
   return res;
 }
 
+/**
+ * Выравнивание введенного текста с эталоном (banded Levenshtein / полуглобальное выравнивание),
+ * чтобы пропуск или лишняя буква выделяли красным ТОЛЬКО ошибку, а не весь последующий текст.
+ */
+function alignTyping(target, typed) {
+  const n = typed.length;
+  const m = target.length;
+  const states = new Array(m).fill('pending');
+
+  if (n === 0) {
+    if (m > 0) states[0] = 'current';
+    return { states, correct: 0, errors: 0, cursorIdx: 0 };
+  }
+
+  // Ширина полосы для допустимого сдвига (до 15 символов)
+  const BAND = 15;
+  const INF = 1e9;
+  const maxJ = Math.min(m, n + BAND);
+
+  // Храним только DP-таблицу в пределах полосы
+  const width = 2 * BAND + 1;
+  const dp = new Int32Array((n + 1) * width).fill(INF);
+  // 0 = diag (match/sub), 1 = up (extra char in typed), 2 = left (missed char in target)
+  const back = new Uint8Array((n + 1) * width);
+
+  const idx = (i, j) => i * width + (j - i + BAND);
+
+  for (let j = 0; j <= Math.min(BAND, maxJ); j++) {
+    dp[idx(0, j)] = j;
+    back[idx(0, j)] = 2;
+  }
+
+  for (let i = 1; i <= n; i++) {
+    const jStart = Math.max(0, i - BAND);
+    const jEnd = Math.min(maxJ, i + BAND);
+    for (let j = jStart; j <= jEnd; j++) {
+      let best = INF;
+      let move = 0;
+
+      // Диагональ: совпадение или замена
+      if (j > 0 && (j - 1) >= (i - 1) - BAND && (j - 1) <= (i - 1) + BAND) {
+        const cost = dp[idx(i - 1, j - 1)] + (typed[i - 1] === target[j - 1] ? 0 : 1);
+        if (cost < best) { best = cost; move = 0; }
+      }
+      // Сверху: лишний символ в typed (вставка)
+      if (j >= (i - 1) - BAND && j <= (i - 1) + BAND) {
+        const cost = dp[idx(i - 1, j)] + 1;
+        if (cost < best) { best = cost; move = 1; }
+      }
+      // Слева: пропущенный символ в target (удаление)
+      if (j > jStart) {
+        const cost = dp[idx(i, j - 1)] + 1;
+        if (cost < best) { best = cost; move = 2; }
+      }
+
+      dp[idx(i, j)] = best;
+      back[idx(i, j)] = move;
+    }
+  }
+
+  // Находим лучшую конечную позицию в target для текущего typed
+  let bestJ = Math.min(n, maxJ);
+  let bestCost = INF;
+  const jStart = Math.max(0, n - BAND);
+  const jEnd = Math.min(maxJ, n + BAND);
+  for (let j = jStart; j <= jEnd; j++) {
+    const c = dp[idx(n, j)];
+    if (c < bestCost || (c === bestCost && Math.abs(j - n) < Math.abs(bestJ - n))) {
+      bestCost = c;
+      bestJ = j;
+    }
+  }
+
+  // Восстанавливаем путь
+  let i = n;
+  let j = bestJ;
+  let correct = 0;
+  let errors = 0;
+
+  while (i > 0 || j > 0) {
+    const move = back[idx(i, j)];
+    if (i > 0 && j > 0 && move === 0) {
+      if (typed[i - 1] === target[j - 1]) {
+        states[j - 1] = 'done';
+        correct++;
+      } else {
+        states[j - 1] = 'wrong';
+        errors++;
+      }
+      i--;
+      j--;
+    } else if (i > 0 && move === 1) {
+      // Лишний символ в typed
+      errors++;
+      i--;
+    } else if (j > 0) {
+      // Пропущенный символ в target
+      states[j - 1] = 'wrong';
+      errors++;
+      j--;
+    } else {
+      break;
+    }
+  }
+
+  if (bestJ < m) {
+    states[bestJ] = 'current';
+  }
+
+  return { states, correct, errors, cursorIdx: bestJ };
+}
+
 function computeTypingStats(target, typed, startTime) {
   const targetLen = target.length;
   const typedLen = typed.length;
-  let correct = 0;
-  const minLen = Math.min(typedLen, targetLen);
+  const aligned = alignTyping(target, typed);
+  const totalCompared = aligned.correct + aligned.errors;
+  const accuracy = totalCompared > 0 ? Math.round((aligned.correct / totalCompared) * 100) : 0;
 
-  for (let i = 0; i < minLen; i++) {
-    if (typed[i] === target[i]) correct++;
-  }
-  const accuracy = typedLen ? Math.round((correct / typedLen) * 100) : 0;
   let speed = 0;
-
   if (startTime && typedLen > 0) {
     const minutes = (Date.now() - startTime) / 60000;
     speed = minutes > 0 ? Math.round(typedLen / minutes) : 0;
   }
-  return { speed, accuracy, typedLen, targetLen, correct };
+
+  return {
+    speed,
+    accuracy,
+    typedLen,
+    targetLen,
+    correct: aligned.correct,
+    states: aligned.states
+  };
 }
 
 function applyTargetColor(element, value, targetValue) {
@@ -682,14 +863,14 @@ function applyTargetColor(element, value, targetValue) {
 
 /* ================= ЭКРАН 1 ================= */
 document.getElementById('btnStart').addEventListener('click', () => {
-  const number = DOM.candidateNumber.value.trim();
+  const name = DOM.candidateName.value.trim();
   const date = DOM.candidateDate.value;
-  if (!number) {
-    showToast('Укажите номер кандидата.', 'error');
-    DOM.candidateNumber.focus();
+  if (!name) {
+    showToast('Укажите ФИО кандидата.', 'error');
+    DOM.candidateName.focus();
     return;
   }
-  state.candidate = { number, date };
+  state.candidate = { name, date };
   showScreen('level');
 });
 
@@ -729,7 +910,8 @@ DOM.btnToTyping.addEventListener('click', () => {
   showScreen('typing');
 });
 
-/* ================= ЭКРАН 3 (БЛОКИРОВКА ПРЫЖКОВ КУРСОРА) ================= */
+/* ================= ЭКРАН 3 ================= */
+// Разрешаем исправление ошибок (Backspace), но блокируем прыжки курсора мышкой/стрелками
 DOM.typingInput.addEventListener('keydown', (e) => {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
     e.preventDefault();
@@ -752,6 +934,35 @@ function colorizeLiveSpeed(element, speed, threshold, level) {
   else element.classList.add('value-ok');
 }
 
+function renderSampleText(target, states) {
+  const frag = document.createDocumentFragment();
+  let i = 0;
+
+  // Группируем символы по словам (.word с white-space: nowrap), чтобы исключить разрыв слов и перенос 1 буквы
+  while (i < target.length) {
+    if (target[i] === ' ') {
+      const spaceSpan = document.createElement('span');
+      spaceSpan.className = 'space' + (states[i] !== 'pending' ? ' ' + states[i] : '');
+      spaceSpan.textContent = ' ';
+      frag.appendChild(spaceSpan);
+      i++;
+    } else {
+      const wordWrap = document.createElement('span');
+      wordWrap.className = 'word';
+      while (i < target.length && target[i] !== ' ') {
+        const chSpan = document.createElement('span');
+        if (states[i] !== 'pending') chSpan.className = states[i];
+        chSpan.textContent = target[i];
+        wordWrap.appendChild(chSpan);
+        i++;
+      }
+      frag.appendChild(wordWrap);
+    }
+  }
+
+  DOM.sampleText.replaceChildren(frag);
+}
+
 function updateTypingStats() {
   const target = normalizeTarget(TEXTS[state.level] || '');
   const typed = normalizeInput(DOM.typingInput.value);
@@ -763,23 +974,7 @@ function updateTypingStats() {
   DOM.statChars.textContent = stats.typedLen;
 
   colorizeLiveSpeed(DOM.statSpeed, stats.speed, crit.speed, state.level);
-
-  const frag = document.createDocumentFragment();
-  for (let i = 0; i < target.length; i++) {
-    const ch = target[i];
-    const span = document.createElement('span');
-    if (i < stats.typedLen) {
-      span.className = typed[i] === target[i] ? 'done' : 'wrong';
-      span.textContent = ch;
-    } else if (i === stats.typedLen) {
-      span.className = 'current';
-      span.textContent = ch;
-    } else {
-      span.textContent = ch;
-    }
-    frag.appendChild(span);
-  }
-  DOM.sampleText.replaceChildren(frag);
+  renderSampleText(target, stats.states);
 
   DOM.btnFinishAttempt.disabled = stats.typedLen < 10;
 }
@@ -807,6 +1002,7 @@ function finishAttempt() {
   const target = normalizeTarget(TEXTS[state.level] || '');
   const typed = normalizeInput(DOM.typingInput.value);
   const stats = computeTypingStats(target, typed, state.typingStart);
+  const crit = CRITERIA[state.level];
 
   state.results.push({
     attempt: state.attempt,
@@ -819,6 +1015,13 @@ function finishAttempt() {
   DOM.typingInput.disabled = true;
   DOM.btnFinishAttempt.disabled = true;
   DOM.btnResetTyping.disabled = true;
+
+  // Если при первой попытке набрана нужная скорость печати — переходим к результату и далее ко 2 заданию
+  if (state.attempt === 1 && stats.speed >= crit.speed) {
+    showToast('Целевая скорость достигнута с первой попытки!', 'info');
+    setTimeout(showTypingResult, 500);
+    return;
+  }
 
   if (state.attempt === 1) {
     state.attempt = 2;
@@ -842,12 +1045,21 @@ function showTypingResult() {
   const last = state.results[state.results.length - 1];
   if (!last) return;
   const crit = CRITERIA[state.level];
+  const attemptsCount = state.results.length;
 
   const speedEl = document.getElementById('finalSpeed');
   const accEl = document.getElementById('finalAccuracy');
+  const attemptsEl = document.getElementById('finalAttempts');
+  const attemptsLabelEl = document.getElementById('finalAttemptsLabel');
+  const subtitleEl = document.getElementById('typingResultSubtitle');
 
   speedEl.textContent = last.speed;
   accEl.textContent = last.accuracy + '%';
+  attemptsEl.textContent = attemptsCount;
+  attemptsLabelEl.textContent = attemptsCount === 1 ? 'попытка' : 'попытки';
+  subtitleEl.textContent = attemptsCount === 1
+    ? 'Целевая скорость набрана с первой попытки — можно переходить ко второму заданию.'
+    : 'Итог зафиксирован по вашей второй попытке.';
 
   applyTargetColor(speedEl, last.speed, crit.speed);
   applyTargetColor(accEl, last.accuracy, crit.accuracy);
@@ -859,6 +1071,14 @@ document.getElementById('btnToPart2').addEventListener('click', startPart2);
 
 /* ================= ЭКРАН 5 ================= */
 function startPart2() {
+  // Выбираем случайный вариант из 3 текстов файла "Текст v2"
+  const randomIdx = Math.floor(Math.random() * PART2_CASES.length);
+  state.part2Case = PART2_CASES[randomIdx];
+
+  document.getElementById('knowledgeText').innerHTML = state.part2Case.knowledgeHtml;
+  document.getElementById('clientQuestion').textContent = state.part2Case.clientQuestion;
+  document.getElementById('referenceAnswer').innerHTML = state.part2Case.referenceHtml;
+
   state.part2TimeLeft = PART2_DURATION;
   state.part2Finished = false;
   state.part2Score = null;
@@ -918,17 +1138,20 @@ function finishPart2(timeUp) {
   const originalKbText = document.getElementById('knowledgeText').innerText;
   const similarity = calculateTextSimilarity(answer, originalKbText);
   const words = answer ? answer.split(/\s+/).filter(Boolean).length : 0;
-  const lower = answer.toLowerCase();
+  const lower = answer.toLowerCase().replace(/ё/g, 'е');
 
-  const empathyMarkers = ['понимаю', 'давайте', 'разберём', 'разберем', 'подскажу', 'уточню', 'спасибо', 'здравствуйте', 'добрый'];
+  const empathyMarkers = ['понимаю', 'давайте', 'разберем', 'подскажу', 'уточню', 'спасибо', 'здравствуйте', 'добрый'];
   const hasEmpathy = empathyMarkers.some(m => lower.includes(m));
-  const hasMain = lower.includes('дата') && (lower.includes('перенос') || lower.includes('платеж') || lower.includes('платёж'));
+
+  const caseKeywords = (state.part2Case && state.part2Case.keywords) ? state.part2Case.keywords : [];
+  const matchedKeywords = caseKeywords.filter(k => lower.includes(k)).length;
+  const hasMain = matchedKeywords >= 2;
 
   let score = 3;
   if (!answer) score = 1;
   else if (words < 20 || !hasMain) score = 2;
-  else if (words >= 70 && hasMain && hasEmpathy) score = 5;
-  else if (words >= 40 && hasMain) score = 4;
+  else if (words >= 50 && hasMain && hasEmpathy) score = 5;
+  else if (words >= 30 && hasMain) score = 4;
 
   if (state.part2TimeSpentSec < 90) score = 1; 
   if (similarity > 0.6) score = 1; 
@@ -943,6 +1166,7 @@ document.getElementById('btnFinish').addEventListener('click', () => {
     candidate: state.candidate,
     level: state.level,
     typingResults: state.results,
+    part2CaseTitle: state.part2Case ? state.part2Case.title : '—',
     part2Answer: state.part2Answer,
     part2Score: state.part2Score,
     part2TimeSpentSec: state.part2TimeSpentSec,
@@ -972,7 +1196,6 @@ function renderFinalSummary(payload) {
     speedVal.textContent = final.speed;
     accVal.textContent = final.accuracy + '%';
     
-    // Красным шрифтом выделяются показатели ниже целевых
     applyTargetColor(speedVal, final.speed, crit.speed);
     applyTargetColor(accVal, final.accuracy, crit.accuracy);
     
@@ -984,13 +1207,12 @@ function renderFinalSummary(payload) {
 
   const mins = Math.floor(payload.part2TimeSpentSec / 60);
   const secs = payload.part2TimeSpentSec % 60;
-  document.getElementById('finalTimeSpentLabel').textContent = `Ответ клиенту. Время: ${mins} мин ${secs} сек`;
+  document.getElementById('finalTimeSpentLabel').textContent = `Кейс: ${payload.part2CaseTitle}. Время: ${mins} мин ${secs} сек`;
 
   const scoreVal = document.getElementById('finalScoreValue');
   if (scoreVal) {
     if (payload.part2Score != null) {
       scoreVal.innerHTML = payload.part2Score + '<small> / 5</small>';
-      // В задании 2 целевое значение — 4 и 5; ниже 4 выделяется красным шрифтом
       applyTargetColor(scoreVal, payload.part2Score, PART2_TARGET_MIN_SCORE);
     } else {
       scoreVal.classList.remove('value-bad', 'value-warn', 'value-ok');
@@ -1011,7 +1233,7 @@ function buildReportText(payload) {
   const lines = [];
   lines.push('ОТП Банк · Оценка кандидата');
   lines.push('================================================');
-  lines.push('Номер кандидата: ' + payload.candidate.number);
+  lines.push('ФИО кандидата: ' + payload.candidate.name);
   lines.push('Дата: ' + payload.candidate.date);
   lines.push('Уровень: ' + (crit.label || payload.level || '—'));
   lines.push('');
@@ -1022,6 +1244,7 @@ function buildReportText(payload) {
   if (final) lines.push('Итог: ' + final.speed + ' зн/мин, точность ' + final.accuracy + '%');
   lines.push('');
   lines.push('ЗАДАНИЕ 2. РАБОТА С ТЕКСТОМ');
+  lines.push('Тема кейса: ' + (payload.part2CaseTitle || '—'));
   lines.push('Целевое значение: 4–5 из 5');
   lines.push('Время выполнения: ' + m + ' мин ' + s + ' сек');
   lines.push('Оценка (авто): ' + (payload.part2Score != null ? payload.part2Score + ' из 5' : '—'));
@@ -1037,6 +1260,7 @@ document.getElementById('btnCopyResult').addEventListener('click', () => {
     candidate: state.candidate,
     level: state.level,
     typingResults: state.results,
+    part2CaseTitle: state.part2Case ? state.part2Case.title : '—',
     part2Answer: state.part2Answer,
     part2Score: state.part2Score,
     part2TimeSpentSec: state.part2TimeSpentSec,
@@ -1067,7 +1291,7 @@ document.getElementById('btnCopyResult').addEventListener('click', () => {
   const yyyy = d.getFullYear();
   
   DOM.candidateDate.value = `${dd}.${mm}.${yyyy}`;
-  DOM.candidateNumber.value = '';
+  DOM.candidateName.value = '';
 })();
 </script>
 </body>
