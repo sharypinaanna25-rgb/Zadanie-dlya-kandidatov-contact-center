@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ozb-reW2wrokc8Rbi6ovfpxXhzRZnbVXc6b64VMlLiT_i4a6iIf1ejkLbnItjjqh1ZbQ-NwYfXdE_MS8AQhKQNh_2fc98XzYTjEQP7iDUM1_Ib72EEIxUNoxQ5wXRpQG4w_AVdpuu67i9rE9ofNG_tDgpQyKl8yTq697vuIGhfymXQ6a5o5wl97jfJ8VvReprEhQEQeZKV2fYfnuwddHYH-FdKgTRcYokkwTMUak0rvcCUzaCvB3fzjunlPNPD1QCPIKvcBHyOMDcEwkL_2KIt4bTE0fuZ57O7pBStColSs12NV_WBJ7iYUpoPgExVW5jTlyjaMd1gpGsfv8YgO22Q" charset="UTF-8"></script><style>
   :root {
     --blue: rgb(200,225,252);
     --purple: rgb(158,111,195);
@@ -104,7 +104,7 @@
   label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 
   input[type="text"],
-  textarea {
+  textarea:not(.typing) {
     width: 100%;
     border: 1.5px solid var(--border);
     border-radius: 16px;
@@ -118,7 +118,7 @@
     color: var(--dark);
   }
   
-  input:focus-visible, textarea:focus-visible, .level-card:focus-visible {
+  input:focus-visible, textarea:not(.typing):focus-visible, .level-card:focus-visible {
     border-color: var(--purple);
     background: #fff;
     box-shadow: 0 0 0 4px rgba(158,111,195,.15);
@@ -176,27 +176,84 @@
     background: var(--soft); border: 1px solid #e3e8f2;
     border-radius: 20px; padding: 24px;
     user-select: none;
-    white-space: normal;
+    white-space: pre-wrap;
     word-break: normal;
     overflow-wrap: normal;
     margin-bottom: 16px;
   }
   .sample-text .word {
-    display: inline-block;
     white-space: nowrap;
   }
-  .sample-text .space {
-    white-space: pre-wrap;
-  }
   .sample-text .done { color: var(--gray); }
-  .sample-text .wrong { color: var(--bad); background: rgba(214,69,69,.14); border-radius: 3px; }
-  .sample-text .current {
-    box-shadow: inset 0 -3px 0 var(--purple);
-    background: rgba(158,111,195,.12);
-    border-radius: 2px;
-  }
 
-  textarea.typing { min-height: 160px; font-size: 18px; line-height: 1.6; }
+  /* Обёртка поля ввода с подложкой для подчёркивания расхождений с эталоном */
+  .typing-input-wrap {
+    position: relative;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background: #fbfcff;
+    transition: .2s ease;
+    overflow: hidden;
+  }
+  .typing-input-wrap:focus-within {
+    border-color: var(--purple);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(158,111,195,.15);
+  }
+  .typing-backdrop,
+  textarea.typing {
+    width: 100%;
+    height: 160px;
+    padding: 16px 20px;
+    margin: 0;
+    border: 0;
+    font-family: 'Onest', sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    letter-spacing: normal;
+    word-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+    overflow-y: scroll;
+    overflow-x: hidden;
+  }
+  .typing-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    color: var(--dark);
+    scrollbar-color: transparent transparent;
+  }
+  .typing-backdrop::-webkit-scrollbar {
+    background: transparent;
+  }
+  .typing-backdrop::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+  .typing-backdrop .input-wrong {
+    text-decoration-line: underline;
+    text-decoration-style: wavy;
+    text-decoration-color: var(--bad);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  textarea.typing {
+    position: relative;
+    z-index: 2;
+    display: block;
+    background: transparent;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: var(--dark);
+    outline: none;
+    resize: none;
+  }
+  textarea.typing::placeholder {
+    color: #9aa3b2;
+    -webkit-text-fill-color: #9aa3b2;
+  }
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
   .stat {
@@ -344,7 +401,7 @@
       </div>
 
       <div class="row mt-24">
-        <button class="btn btn-primary" id="btnStart">Перейти к заданиям</button>
+        <button class="btn btn-primary" id="btnStart" type="button">Перейти к заданиям</button>
       </div>
     </section>
 
@@ -354,7 +411,7 @@
         <div>
           <div class="accent-line"></div>
           <h2 id="h-level">Задание 1. Проверка скорости печати</h2>
-          <p class="muted">Выберите целевой уровень. У вас будет до 2 попыток: если с первой попытки набраны нужные скорость и точность, вы сразу перейдете ко второму заданию.</p>
+          <p class="muted">Выберите целевой уровень. У вас будет до 2 попыток: если с первой попытки набраны нужные скорость и точность, вы сразу перейдёте ко второму заданию.</p>
         </div>
       </div>
 
@@ -364,19 +421,19 @@
             <h3>Базовый уровень</h3>
             <span class="chip lime">200 зн/мин · 95%</span>
           </div>
-          <p class="small muted mt-16">Текст про текущий счет. Стандартная сложность.</p>
+          <p class="small muted mt-16">Текст про текущий счёт. Стандартная сложность.</p>
         </div>
         <div class="level-card" data-level="experienced" role="radio" aria-checked="false" tabindex="0">
           <div class="row between">
             <h3>Продвинутый уровень</h3>
             <span class="chip lime">300 зн/мин · 97%</span>
           </div>
-          <p class="small muted mt-16">Текст про номинальный счет. Повышенные требования.</p>
+          <p class="small muted mt-16">Текст про номинальный счёт. Повышенные требования.</p>
         </div>
       </div>
 
       <div class="row mt-24">
-        <button class="btn btn-primary" id="btnToTyping" disabled>Начать печать</button>
+        <button class="btn btn-primary" id="btnToTyping" type="button" disabled>Начать печать</button>
       </div>
     </section>
 
@@ -386,7 +443,7 @@
         <div>
           <div class="accent-line"></div>
           <h2 id="h-typing">Задание 1. Печать текста</h2>
-          <p class="muted small">Перепечатайте текст полностью. Ошибку можно исправить, но это снижает скорость печати. Доступен 1 сброс текста.</p>
+          <p class="muted small">Перепечатайте текст полностью. Доступен 1 сброс текста. Для исправления ошибки сотрите текст клавишей Backspace и напечатайте заново.</p>
         </div>
         <div class="row">
           <span class="chip" id="attemptChip">Попытка 1 из 2</span>
@@ -397,8 +454,11 @@
       <div class="typing-area mt-24">
         <div class="sample-text" id="sampleText" aria-hidden="true"></div>
         <label for="typingInput" class="visually-hidden">Поле для ввода текста</label>
-        <!-- Анти-чит: запрет на вставку и копирование -->
-        <textarea class="typing" id="typingInput" placeholder="Начните печатать здесь..." spellcheck="false" autocomplete="off" onpaste="return false" oncopy="return false" oncut="return false"></textarea>
+        <!-- Анти-чит: запрет на вставку, копирование и перетаскивание + подложка подчёркивания ошибок -->
+        <div class="typing-input-wrap">
+          <div class="typing-backdrop" id="typingBackdrop" aria-hidden="true"></div>
+          <textarea class="typing" id="typingInput" placeholder="Начните печатать здесь..." spellcheck="false" autocomplete="off" onpaste="return false" oncopy="return false" oncut="return false" ondrop="return false"></textarea>
+        </div>
       </div>
 
       <div class="stats" aria-live="polite">
@@ -418,9 +478,9 @@
 
       <div class="row between mt-24">
         <div class="row">
-          <button class="btn btn-ghost" id="btnResetTyping">Сбросить (1 раз)</button>
+          <button class="btn btn-ghost" id="btnResetTyping" type="button">Сбросить (1 раз)</button>
         </div>
-        <button class="btn btn-primary" id="btnFinishAttempt" disabled>Завершить попытку</button>
+        <button class="btn btn-primary" id="btnFinishAttempt" type="button" disabled>Завершить попытку</button>
       </div>
 
       <div id="attemptResult" class="feedback hidden" aria-live="polite"></div>
@@ -448,7 +508,7 @@
       </div>
 
       <div class="row mt-24">
-        <button class="btn btn-primary" id="btnToPart2">Перейти к Заданию 2</button>
+        <button class="btn btn-primary" id="btnToPart2" type="button">Перейти к Заданию 2</button>
       </div>
     </section>
 
@@ -458,7 +518,7 @@
         <div>
           <div class="accent-line"></div>
           <h2 id="h-part2">Задание 2. Работа с текстом Базы Знаний</h2>
-          <p class="muted small">Ты на смене в чате. Клиент банка задает тебе вопрос. На основании текста из базы знаний напиши простой и понятный ответ, сохраняя профессиональный тон.<br><b>На выполнение задания дается 10 минут.</b></p>
+          <p class="muted small">Ты на смене в чате. Клиент банка задаёт тебе вопрос. На основании текста из базы знаний напиши простой и понятный ответ, сохраняя профессиональный тон.<br><b>На выполнение задания даётся 10 минут.</b></p>
         </div>
         <div class="timer" id="timer" role="timer" aria-live="off">10:00</div>
       </div>
@@ -479,7 +539,7 @@
           
           <div class="row between mt-24">
             <span class="small muted">Таймер остановится при отправке.</span>
-            <button class="btn btn-primary" id="btnSubmitAnswer">Отправить ответ</button>
+            <button class="btn btn-primary" id="btnSubmitAnswer" type="button">Отправить ответ</button>
           </div>
         </div>
       </div>
@@ -489,7 +549,7 @@
     <section id="screen-part2-result" class="card hidden" aria-labelledby="h-part2-result">
       <div class="accent-line"></div>
       <h2 id="h-part2-result">Задание завершено</h2>
-      <p class="muted">Ваш ответ успешно сохранен.</p>
+      <p class="muted">Ваш ответ успешно сохранён.</p>
 
       <div class="mt-24">
         <h3>Примерный эталонный вариант ответа</h3>
@@ -497,7 +557,7 @@
       </div>
 
       <div class="row mt-24">
-        <button class="btn btn-primary" id="btnFinish">Завершить задание</button>
+        <button class="btn btn-primary" id="btnFinish" type="button">Завершить задание</button>
       </div>
     </section>
 
@@ -544,7 +604,7 @@
       </div>
 
       <div class="copy-actions">
-        <button class="btn btn-primary btn-copy" id="btnCopyResult" style="font-size: 18px; padding: 20px 40px; box-shadow: 0 10px 24px rgba(158,111,195,.2);">
+        <button class="btn btn-primary btn-copy" id="btnCopyResult" type="button" style="font-size: 18px; padding: 20px 40px; box-shadow: 0 10px 24px rgba(158,111,195,.2);">
           Скопировать результат
         </button>
       </div>
@@ -558,10 +618,10 @@
 'use strict';
 
 /* ================= ДАННЫЕ ================= */
-// Везде в текстах Задания 1: прямые кавычки " " и единообразная буква "ё"
+// Везде в текстах Задания 1: прямые кавычки " " и буква "ё" везде, где необходимо
 const TEXTS = {
-  beginner: `Текущий счёт (ТС) в банке даёт возможность использовать деньги, внесенные владельцем счета. Финансовые операции можно производить только на ту сумму денег, которая была зачислена.\n\nОбычно эти счета не используют с целью получения пассивного дохода (процентов) или с целью сбережений. Основная цель использования расчетного счёта — надежный и быстрый доступ к средствам по первому требованию через разнообразные каналы передачи распоряжений. При этом клиент может вносить или забирать любое количество средств в любое время.\n\nПоскольку деньги доступны по требованию, эти счета иногда называют счетами до востребования. Термин "текущий счет" обычно относится к счетам физических лиц для совершения расчетных операций, не связанных с предпринимательской деятельностью или частной практикой.\n\nСогласно тарифам РКО максимальная сумма, которая может быть снята клиентом со своих счетов в течение операционного дня без предварительного уведомления АО "ОТП Банк" — 100 000 рублей (по операциям в рублях РФ).\n\nВ соответствии с порядком операций с наличной валютой, введенным Банком России, с 09.03.22 по 09.09.25 средства в валюте, которые поступили в этот период, можно снять только в рублях.`,
-  experienced: `Банк открывает номинальный счёт в рублях РФ для совершения операций с денежными средствами, права на которые принадлежат недееспособному, ограниченно дееспособному лицу.\n\nНоминальный счет открывается Владельцу счета при предъявлении документов, подтверждающих права Владельца счёта действовать в интересах Бенефициара.\n\nДанные документы могут подтверждать установление опекунства/попечительства органами опеки и попечительства либо материнства/отцовства.\n\nПри обращении Клиента в Банк с целью открытия Счёта Сотрудник Банка руководствуется Порядком обслуживания физических лиц по договорам банковских вкладов и банковских счетов в АО "ОТП Банк".\n\nОбращает внимание Клиента, что при открытии счета Банк обязан провести процедуру идентификации FATCA.\n\nВыявление иностранных налогоплательщиков осуществляется в соответствии с "Инструкцией по выявлению физических лиц, на которых распространяется законодательство иностранного государства о налогообложении иностранных счетов" в порядке, аналогичном порядку открытия текущих счетов.`
+  beginner: `Текущий счёт (ТС) в банке даёт возможность использовать деньги, внесённые владельцем счёта. Финансовые операции можно производить только на ту сумму денег, которая была зачислена.\n\nОбычно эти счета не используют с целью получения пассивного дохода (процентов) или с целью сбережений. Основная цель использования расчётного счёта — надёжный и быстрый доступ к средствам по первому требованию через разнообразные каналы передачи распоряжений. При этом клиент может вносить или забирать любое количество средств в любое время.\n\nПоскольку деньги доступны по требованию, эти счета иногда называют счетами до востребования. Термин "текущий счёт" обычно относится к счетам физических лиц для совершения расчётных операций, не связанных с предпринимательской деятельностью или частной практикой.\n\nСогласно тарифам РКО максимальная сумма, которая может быть снята клиентом со своих счетов в течение операционного дня без предварительного уведомления АО "ОТП Банк" — 100 000 рублей (по операциям в рублях РФ).\n\nВ соответствии с порядком операций с наличной валютой, введённым Банком России, с 09.03.22 по 09.09.25 средства в валюте, которые поступили в этот период, можно снять только в рублях.`,
+  experienced: `Банк открывает номинальный счёт в рублях РФ для совершения операций с денежными средствами, права на которые принадлежат недееспособному, ограниченно дееспособному лицу.\n\nНоминальный счёт открывается Владельцу счёта при предъявлении документов, подтверждающих права Владельца счёта действовать в интересах Бенефициара.\n\nДанные документы могут подтверждать установление опекунства/попечительства органами опеки и попечительства либо материнства/отцовства.\n\nПри обращении Клиента в Банк с целью открытия Счёта Сотрудник Банка руководствуется Порядком обслуживания физических лиц по договорам банковских вкладов и банковских счетов в АО "ОТП Банк".\n\nОбращает внимание Клиента, что при открытии счёта Банк обязан провести процедуру идентификации FATCA.\n\nВыявление иностранных налогоплательщиков осуществляется в соответствии с "Инструкцией по выявлению физических лиц, на которых распространяется законодательство иностранного государства о налогообложении иностранных счетов" в порядке, аналогичном порядку открытия текущих счетов.`
 };
 
 // 3 варианта текстов для Задания 2 из файла "Текст v2"
@@ -570,13 +630,13 @@ const PART2_CASES = [
     id: 'card_block',
     title: 'Блокировка карты и перевыпуск',
     topic: 'Порядок блокировки и перевыпуска дебетовой карты',
-    clientQuestion: 'Клиент: "Здравствуйте! Я потерял карту. Заблокировал ее в приложении. Скажите, мне теперь новую выдадут, это платно? И как я буду деньги снимать, пока ее делают?"',
+    clientQuestion: 'Клиент: "Здравствуйте! Я потерял карту. Заблокировал её в приложении. Скажите, мне теперь новую выдадут, это платно? И как я буду деньги снимать, пока её делают?"',
     knowledgeHtml: `
       <h4>Порядок блокировки и перевыпуска дебетовой карты</h4>
       <p>Если клиент сообщает об утере или краже карты:</p>
       <ul>
         <li><b>Срочная блокировка:</b> Карта блокируется немедленно по заявлению клиента в любой канал обслуживания (чат, горячая линия, мобильное приложение). Блокировка необратима: разблокировать карту после подтверждения утери/кражи нельзя, требуется перевыпуск.</li>
-        <li><b>Перевыпуск по утере/краже:</b> Осуществляется бесплатно. Срок изготовления — до 5 рабочих дней. Новая карта привязывается к тому же счету; реквизиты счета (БИК, расчетный счет) не меняются, меняются только реквизиты карты (номер, CVV, срок действия).</li>
+        <li><b>Перевыпуск по утере/краже:</b> Осуществляется бесплатно. Срок изготовления — до 5 рабочих дней. Новая карта привязывается к тому же счёту; реквизиты счёта (БИК, расчётный счёт) не меняются, меняются только реквизиты карты (номер, CVV, срок действия).</li>
         <li><b>Перевыпуск по желанию клиента (не связан с утерей):</b> Платный, согласно тарифам. Доступен не чаще одного раза в год. Срок — до 7 рабочих дней.</li>
         <li><b>Доставка:</b> Курьером по адресу клиента (бесплатно для карт, выпущенных по утере/краже) или в отделение банка.</li>
         <li><b>Доступ к средствам:</b> До получения новой карты клиент может снимать наличные в кассе отделения по паспорту либо пользоваться переводами через мобильное приложение (СБП).</li>
@@ -584,9 +644,9 @@ const PART2_CASES = [
       <p><b>Важно:</b> Автоматические списания по подпискам и регулярным платежам, привязанным к старому номеру карты, после перевыпуска не восстанавливаются автоматически — клиенту нужно обновить реквизиты у получателей платежей.</p>
     `,
     referenceHtml: `
-      Здравствуйте! Вы все сделали правильно, что сразу заблокировали карту. Разблокировать ее после утери нельзя, поэтому потребуется перевыпуск.<br><br>
-      Перевыпуск по утере бесплатный, карту изготовят в срок до 5 рабочих дней. Получить ее можно бесплатно курьером по вашему адресу или в отделении банка.<br><br>
-      Пока карта изготавливается, ваши деньги остаются на счете в полной сохранности. Вы можете снимать наличные в кассе любого отделения банка по паспорту или переводить деньги через мобильное приложение по СБП.<br><br>
+      Здравствуйте! Вы всё сделали правильно, что сразу заблокировали карту. Разблокировать её после утери нельзя, поэтому потребуется перевыпуск.<br><br>
+      Перевыпуск по утере бесплатный, карту изготовят в срок до 5 рабочих дней. Получить её можно бесплатно курьером по вашему адресу или в отделении банка.<br><br>
+      Пока карта изготавливается, ваши деньги остаются на счёте в полной сохранности. Вы можете снимать наличные в кассе любого отделения банка по паспорту или переводить деньги через мобильное приложение по СБП.<br><br>
       Обратите внимание: у новой карты будут новые реквизиты (номер, срок действия и CVV), поэтому после получения нужно будет обновить данные карты в ваших подписках и регулярных платежах.
     `,
     keywords: ['бесплат', '5 рабочих', 'паспорт', 'перевыпуск', 'сбп']
@@ -595,16 +655,16 @@ const PART2_CASES = [
     id: 'early_repayment',
     title: 'Досрочное погашение кредита',
     topic: 'Условия частичного и полного досрочного погашения',
-    clientQuestion: 'Клиент: "Добрый день. Хочу закрыть кредит досрочно, целиком. Мне надо в отделение ехать или можно как-то онлайн? И сколько денег нужно внести, чтобы точно все закрылось?"',
+    clientQuestion: 'Клиент: "Добрый день. Хочу закрыть кредит досрочно, целиком. Мне надо в отделение ехать или можно как-то онлайн? И сколько денег нужно внести, чтобы точно всё закрылось?"',
     knowledgeHtml: `
       <h4>Условия частичного и полного досрочного погашения</h4>
       <ul>
         <li><b>Полное досрочное погашение (ПДП):</b> Клиент вправе погасить кредит полностью в любой день. Для этого необходимо подать заявление в мобильном приложении или отделении не позднее чем за 1 рабочий день до планируемой даты. Сумма для ПДП рассчитывается на дату платежа и включает остаток основного долга и проценты, начисленные на дату погашения. После ПДП кредитный договор закрывается, банк направляет клиенту справку о закрытии в течение 5 рабочих дней.</li>
-        <li><b>Частичное досрочное погашение (ЧДП):</b> Доступно с уменьшением срока кредита или с уменьшением ежемесячного платежа (по выбору клиента). Минимальная сумма ЧДП — 10 000 ₽. Заявление подается не позднее чем за 1 рабочий день до даты планового платежа.</li>
+        <li><b>Частичное досрочное погашение (ЧДП):</b> Доступно с уменьшением срока кредита или с уменьшением ежемесячного платежа (по выбору клиента). Минимальная сумма ЧДП — 10 000 ₽. Заявление подаётся не позднее чем за 1 рабочий день до даты планового платежа.</li>
         <li><b>Комиссия:</b> За досрочное погашение комиссия не взимается (по всем продуктам банка).</li>
         <li><b>Ограничение:</b> Если кредит оформлен менее 30 дней назад, ПДП и ЧДП недоступны — необходимо дождаться первого планового платежа.</li>
       </ul>
-      <p><b>Важно:</b> При ЧДП с уменьшением срока перерасчет графика происходит автоматически, новый график направляется клиенту в личный кабинет в течение 2 рабочих дней.</p>
+      <p><b>Важно:</b> При ЧДП с уменьшением срока перерасчёт графика происходит автоматически, новый график направляется клиенту в личный кабинет в течение 2 рабочих дней.</p>
     `,
     referenceHtml: `
       Добрый день! Ехать в отделение не обязательно — подать заявление на полное досрочное погашение можно прямо в мобильном приложении (или в отделении, если так удобнее).<br><br>
@@ -617,17 +677,17 @@ const PART2_CASES = [
     id: 'cash_limit',
     title: 'Изменение лимита на снятие наличных',
     topic: 'Лимиты на снятие наличных по дебетовой карте',
-    clientQuestion: 'Клиент: "Добрый день! Хочу снять крупную сумму наличными, но банкомат не выдает больше 150 тысяч. Мне нужно 300. Как это сделать и почему нельзя сразу?"',
+    clientQuestion: 'Клиент: "Добрый день! Хочу снять крупную сумму наличными, но банкомат не выдаёт больше 150 тысяч. Мне нужно 300. Как это сделать и почему нельзя сразу?"',
     knowledgeHtml: `
       <h4>Лимиты на снятие наличных по дебетовой карте</h4>
-      <p>По дебетовым картам банка действует суточный лимит на снятие наличных — <b>150 000 ₽</b> в банкоматах и кассах банка. Лимит общий на все карты клиента, выпущенные к одному счету, и обновляется в 00:00 по московскому времени.</p>
+      <p>По дебетовым картам банка действует суточный лимит на снятие наличных — <b>150 000 ₽</b> в банкоматах и кассах банка. Лимит общий на все карты клиента, выпущенные к одному счёту, и обновляется в 00:00 по московскому времени.</p>
       <p>Клиент может увеличить лимит <b>до 500 000 ₽</b> через мобильное приложение или обратившись в отделение; повышение вступает в силу на следующий календарный день после подтверждения. Снизить лимит можно в любой момент, и новое значение применяется сразу.</p>
       <p>Если клиент пытается снять сумму сверх лимита, операция отклоняется, остаток лимита можно проверить в приложении в разделе "Лимиты и безопасность".</p>
       <p><b>Важно:</b> Для карт, оформленных менее 30 дней назад, действует повышенный контроль: суточный лимит составляет <b>50 000 ₽</b>, и увеличить его до истечения этого срока нельзя.</p>
     `,
     referenceHtml: `
-      Добрый день! Банкомат не выдал сумму сразу, потому что по дебетовым картам стандартно действует суточный лимит на снятие наличных — 150 000 ₽ (он общий для всех карт к одному счету и обновляется в 00:00 по МСК).<br><br>
-      Чтобы снять 300 000 ₽, вы можете увеличить лимит до 500 000 ₽ в мобильном приложении (раздел "Лимиты и безопасность") или в отделении банка. Повышенный лимит начнет действовать на следующий календарный день после подтверждения.<br><br>
+      Добрый день! Банкомат не выдал сумму сразу, потому что по дебетовым картам стандартно действует суточный лимит на снятие наличных — 150 000 ₽ (он общий для всех карт к одному счёту и обновляется в 00:00 по МСК).<br><br>
+      Чтобы снять 300 000 ₽, вы можете увеличить лимит до 500 000 ₽ в мобильном приложении (раздел "Лимиты и безопасность") или в отделении банка. Повышенный лимит начнёт действовать на следующий календарный день после подтверждения.<br><br>
       Обратите внимание: если ваша карта оформлена менее 30 дней назад, суточный лимит ограничен 50 000 ₽, и увеличить его можно только после истечения 30 дней.
     `,
     keywords: ['лимит', '500', 'приложен', 'следующ', '30 дней']
@@ -660,6 +720,9 @@ const state = {
   part2TimeSpentSec: 0
 };
 
+let currentTarget = '';
+let charSpans = [];
+
 const DOM = {
   screens: {
     start: document.getElementById('screen-start'),
@@ -677,6 +740,7 @@ const DOM = {
   levelChip: document.getElementById('levelChip'),
   attemptChip: document.getElementById('attemptChip'),
   typingInput: document.getElementById('typingInput'),
+  typingBackdrop: document.getElementById('typingBackdrop'),
   sampleText: document.getElementById('sampleText'),
   statSpeed: document.getElementById('statSpeed'),
   statAccuracy: document.getElementById('statAccuracy'),
@@ -692,7 +756,7 @@ function showScreen(key) {
   Object.values(DOM.screens).forEach(s => s.classList.add('hidden'));
   DOM.screens[key].classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  const focusable = DOM.screens[key].querySelector('button:not(:disabled), input:not([readonly]), textarea');
+  const focusable = DOM.screens[key].querySelector('textarea:not(:disabled), input:not([readonly]), button:not(:disabled)');
   if (focusable) focusable.focus({ preventScroll: true });
 }
 
@@ -718,17 +782,57 @@ function normalizeInput(str) {
 }
 
 /**
- * Выравнивание введенного текста с эталоном (banded Levenshtein / полуглобальное выравнивание),
- * чтобы пропуск или лишняя буква выделяли красным ТОЛЬКО ошибку, а не весь последующий текст.
+ * Сравнение символов: ввод «е» вместо «ё» (и «Е» вместо «Ё») не считается ошибкой.
+ */
+function charsMatch(typedChar, targetChar) {
+  if (typedChar === targetChar) return true;
+  if (targetChar === 'ё' && typedChar === 'е') return true;
+  if (targetChar === 'Ё' && typedChar === 'Е') return true;
+  return false;
+}
+
+/**
+ * Единожды строит DOM эталонного текста: каждое слово обёрнуто в .word
+ * (white-space: nowrap), чтобы слова не разрывались и строки не прыгали.
+ */
+function initSampleText(target) {
+  currentTarget = target;
+  charSpans = new Array(target.length);
+  const frag = document.createDocumentFragment();
+  let wordEl = null;
+
+  for (let i = 0; i < target.length; i++) {
+    const ch = target[i];
+    const span = document.createElement('span');
+    span.textContent = ch;
+    charSpans[i] = span;
+
+    if (ch === ' ') {
+      wordEl = null;
+      frag.appendChild(span);
+    } else {
+      if (!wordEl) {
+        wordEl = document.createElement('span');
+        wordEl.className = 'word';
+        frag.appendChild(wordEl);
+      }
+      wordEl.appendChild(span);
+    }
+  }
+  DOM.sampleText.replaceChildren(frag);
+}
+
+/**
+ * Выравнивание введённого текста с эталоном (banded Levenshtein / полуглобальное выравнивание),
+ * чтобы пропуск или лишняя буква выделяли ошибкой ТОЛЬКО место расхождения, а не весь последующий текст.
  */
 function alignTyping(target, typed) {
   const n = typed.length;
   const m = target.length;
-  const states = new Array(m).fill('pending');
+  const typedWrong = new Uint8Array(n);
 
   if (n === 0) {
-    if (m > 0) states[0] = 'current';
-    return { states, correct: 0, errors: 0, cursorIdx: 0 };
+    return { typedWrong, correct: 0, errors: 0, cursorIdx: 0 };
   }
 
   // Ширина полосы для допустимого сдвига (до 15 символов)
@@ -736,7 +840,6 @@ function alignTyping(target, typed) {
   const INF = 1e9;
   const maxJ = Math.min(m, n + BAND);
 
-  // Храним только DP-таблицу в пределах полосы
   const width = 2 * BAND + 1;
   const dp = new Int32Array((n + 1) * width).fill(INF);
   // 0 = diag (match/sub), 1 = up (extra char in typed), 2 = left (missed char in target)
@@ -756,9 +859,9 @@ function alignTyping(target, typed) {
       let best = INF;
       let move = 0;
 
-      // Диагональ: совпадение или замена
+      // Диагональ: совпадение (с учётом е/ё) или замена
       if (j > 0 && (j - 1) >= (i - 1) - BAND && (j - 1) <= (i - 1) + BAND) {
-        const cost = dp[idx(i - 1, j - 1)] + (typed[i - 1] === target[j - 1] ? 0 : 1);
+        const cost = dp[idx(i - 1, j - 1)] + (charsMatch(typed[i - 1], target[j - 1]) ? 0 : 1);
         if (cost < best) { best = cost; move = 0; }
       }
       // Сверху: лишний символ в typed (вставка)
@@ -799,22 +902,23 @@ function alignTyping(target, typed) {
   while (i > 0 || j > 0) {
     const move = back[idx(i, j)];
     if (i > 0 && j > 0 && move === 0) {
-      if (typed[i - 1] === target[j - 1]) {
-        states[j - 1] = 'done';
+      if (charsMatch(typed[i - 1], target[j - 1])) {
         correct++;
       } else {
-        states[j - 1] = 'wrong';
+        typedWrong[i - 1] = 1;
         errors++;
       }
       i--;
       j--;
     } else if (i > 0 && move === 1) {
       // Лишний символ в typed
+      typedWrong[i - 1] = 1;
       errors++;
       i--;
     } else if (j > 0) {
-      // Пропущенный символ в target
-      states[j - 1] = 'wrong';
+      // Пропущенный символ в target — подчёркиваем соседний символ в typed, чтобы ошибка была видна
+      if (i > 0) typedWrong[i - 1] = 1;
+      else if (n > 0) typedWrong[0] = 1;
       errors++;
       j--;
     } else {
@@ -822,11 +926,7 @@ function alignTyping(target, typed) {
     }
   }
 
-  if (bestJ < m) {
-    states[bestJ] = 'current';
-  }
-
-  return { states, correct, errors, cursorIdx: bestJ };
+  return { typedWrong, correct, errors, cursorIdx: bestJ };
 }
 
 function computeTypingStats(target, typed, startTime) {
@@ -849,7 +949,7 @@ function computeTypingStats(target, typed, startTime) {
     targetLen,
     correct: aligned.correct,
     cursorIdx: aligned.cursorIdx,
-    states: aligned.states
+    typedWrong: aligned.typedWrong
   };
 }
 
@@ -907,24 +1007,56 @@ DOM.btnToTyping.addEventListener('click', () => {
   DOM.btnFinishAttempt.disabled = true;
   DOM.btnResetTyping.disabled = false;
   DOM.attemptResult.classList.add('hidden');
+  initSampleText(normalizeTarget(TEXTS[state.level] || ''));
   updateTypingStats();
   showScreen('typing');
 });
 
 /* ================= ЭКРАН 3 ================= */
-// Разрешаем исправление ошибок (Backspace), но блокируем прыжки курсора мышкой/стрелками
+/* Ограничение редактирования: только в конце строки (исправление через Backspace) */
+function moveCaretToEnd() {
+  const el = DOM.typingInput;
+  if (el.disabled) return;
+  const end = el.value.length;
+  if (el.selectionStart !== end || el.selectionEnd !== end) {
+    el.setSelectionRange(end, end);
+  }
+}
+
+DOM.typingInput.addEventListener('beforeinput', (e) => {
+  const el = DOM.typingInput;
+  const atEnd = el.selectionStart === el.value.length && el.selectionEnd === el.value.length;
+  const type = e.inputType || '';
+  const isTyping = type === 'insertText' || type === 'insertCompositionText' || type === 'insertFromComposition';
+  const isLastCharBackspace = type === 'deleteContentBackward';
+  if ((isTyping || isLastCharBackspace) && atEnd) return;
+  e.preventDefault();
+  moveCaretToEnd();
+});
+
+const NAV_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
 DOM.typingInput.addEventListener('keydown', (e) => {
-  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+  if (NAV_KEYS.has(e.key)) {
     e.preventDefault();
+    moveCaretToEnd();
+    return;
+  }
+  if (e.key === 'Delete') { e.preventDefault(); return; }
+  if (e.key === 'Backspace') {
+    const el = DOM.typingInput;
+    if (el.selectionStart !== el.value.length || el.selectionEnd !== el.value.length) {
+      e.preventDefault();
+      moveCaretToEnd();
+    }
   }
 });
-DOM.typingInput.addEventListener('click', () => {
-  const len = DOM.typingInput.value.length;
-  DOM.typingInput.setSelectionRange(len, len);
-});
-DOM.typingInput.addEventListener('select', () => {
-  const len = DOM.typingInput.value.length;
-  DOM.typingInput.setSelectionRange(len, len);
+
+['click', 'keyup', 'select', 'focus'].forEach(evt =>
+  DOM.typingInput.addEventListener(evt, moveCaretToEnd)
+);
+
+DOM.typingInput.addEventListener('scroll', () => {
+  DOM.typingBackdrop.scrollTop = DOM.typingInput.scrollTop;
 });
 
 function colorizeLiveSpeed(element, speed, threshold, level) {
@@ -935,38 +1067,81 @@ function colorizeLiveSpeed(element, speed, threshold, level) {
   else element.classList.add('value-ok');
 }
 
-function renderSampleText(target, states) {
-  const frag = document.createDocumentFragment();
-  let i = 0;
-
-  // Группируем символы по словам (.word с white-space: nowrap), чтобы исключить разрыв слов и перенос 1 буквы
-  while (i < target.length) {
-    if (target[i] === ' ') {
-      const spaceSpan = document.createElement('span');
-      spaceSpan.className = 'space' + (states[i] !== 'pending' ? ' ' + states[i] : '');
-      spaceSpan.textContent = ' ';
-      frag.appendChild(spaceSpan);
-      i++;
-    } else {
-      const wordWrap = document.createElement('span');
-      wordWrap.className = 'word';
-      while (i < target.length && target[i] !== ' ') {
-        const chSpan = document.createElement('span');
-        if (states[i] !== 'pending') chSpan.className = states[i];
-        chSpan.textContent = target[i];
-        wordWrap.appendChild(chSpan);
-        i++;
-      }
-      frag.appendChild(wordWrap);
+/**
+ * В верхнем тексте выделяем только пропечатанную часть серым цветом (.done).
+ */
+function renderSampleClasses(targetLen, cursorIdx) {
+  for (let i = 0; i < targetLen; i++) {
+    const cls = i < cursorIdx ? 'done' : '';
+    if (charSpans[i].className !== cls) {
+      charSpans[i].className = cls;
     }
   }
+}
 
-  DOM.sampleText.replaceChildren(frag);
+/**
+ * Отрисовывает текст в подложке поля ввода, объединяя подряд идущие
+ * ошибочные символы в один span с красной волнистой линией.
+ */
+function renderInputBackdrop(raw, typedWrong) {
+  const frag = document.createDocumentFragment();
+  let normIdx = 0;
+  let prevWasSpace = true;
+  let buf = '';
+  let bufWrong = null;
+
+  const flush = () => {
+    if (!buf) return;
+    if (bufWrong) {
+      const span = document.createElement('span');
+      span.className = 'input-wrong';
+      span.textContent = buf;
+      frag.appendChild(span);
+    } else {
+      frag.appendChild(document.createTextNode(buf));
+    }
+    buf = '';
+  };
+
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    let isWrong = false;
+
+    if (/\s/.test(ch)) {
+      if (!prevWasSpace) {
+        isWrong = normIdx < typedWrong.length && typedWrong[normIdx] === 1;
+        normIdx++;
+        prevWasSpace = true;
+      }
+    } else {
+      prevWasSpace = false;
+      isWrong = normIdx < typedWrong.length && typedWrong[normIdx] === 1;
+      normIdx++;
+    }
+
+    if (bufWrong !== isWrong) {
+      flush();
+      bufWrong = isWrong;
+    }
+    buf += ch;
+  }
+  flush();
+
+  if (raw.endsWith('\n')) {
+    frag.appendChild(document.createTextNode('\u200b'));
+  }
+
+  DOM.typingBackdrop.replaceChildren(frag);
+  DOM.typingBackdrop.scrollTop = DOM.typingInput.scrollTop;
 }
 
 function updateTypingStats() {
   const target = normalizeTarget(TEXTS[state.level] || '');
-  const typed = normalizeInput(DOM.typingInput.value);
+  if (target !== currentTarget || charSpans.length !== target.length) {
+    initSampleText(target);
+  }
+  const raw = DOM.typingInput.value;
+  const typed = normalizeInput(raw);
   const stats = computeTypingStats(target, typed, state.typingStart);
   const crit = CRITERIA[state.level];
 
@@ -975,7 +1150,8 @@ function updateTypingStats() {
   DOM.statChars.textContent = stats.typedLen;
 
   colorizeLiveSpeed(DOM.statSpeed, stats.speed, crit.speed, state.level);
-  renderSampleText(target, stats.states);
+  renderSampleClasses(target.length, stats.cursorIdx);
+  renderInputBackdrop(raw, stats.typedWrong);
 
   const isFinishedText = stats.targetLen > 0 && stats.cursorIdx >= stats.targetLen;
   DOM.btnFinishAttempt.disabled = !isFinishedText;
